@@ -7,11 +7,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/game.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/game.css') }}?v=4">
 </head>
 <body class="game-body">
 
-<div class="game-container">
+<div class="game-container mode-{{ $gameConfig['mode'] }}">
 
     <!-- HEADER -->
     <header class="game-header">
@@ -31,7 +31,7 @@
             </a>
             <div class="timer-box">
                 <span>⏱️</span>
-                <span id="timer">30</span>
+                <span id="timer">20</span>
             </div>
         </div>
     </header>
@@ -78,6 +78,57 @@
         <div class="arena-ground"></div>
     </section>
 
+        <!-- PAPAN PANDUAN KEYBOARD (1 LAPTOP) -->
+        @php
+        $p1GuideMap = ['Q' => 'A', 'W' => 'B', 'E' => 'C', 'R' => 'D'];
+        $p2GuideMap = ['U' => 'A', 'I' => 'B', 'O' => 'C', 'P' => 'D'];
+    @endphp
+    <section class="keyboard-guide-area" id="keyboardGuideArea" aria-label="Papan Panduan Tombol 1 Laptop">
+        <div class="keyboard-guide-card guide-p1">
+            <div class="guide-card-header">
+                <span class="guide-card-title">⌨️ Papan Panduan {{ $gameConfig['player1Name'] }}</span>
+                <span class="guide-card-badge">1 Laptop • Q W E R</span>
+            </div>
+            <div class="guide-keys-grid">
+                @foreach ($p1GuideMap as $key => $choice)
+                    <div class="guide-key-item">
+                        <kbd class="guide-kbd">{{ $key }}</kbd>
+                        <span class="guide-arrow">→</span>
+                        <span class="guide-choice">Pilihan {{ $choice }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        @if ($gameConfig['mode'] === 'friend')
+            <div class="keyboard-guide-card guide-p2">
+                <div class="guide-card-header">
+                    <span class="guide-card-title">⌨️ Papan Panduan {{ $gameConfig['player2Name'] }}</span>
+                    <span class="guide-card-badge">1 Laptop • U I O P</span>
+                </div>
+                <div class="guide-keys-grid">
+                    @foreach ($p2GuideMap as $key => $choice)
+                        <div class="guide-key-item">
+                            <kbd class="guide-kbd">{{ $key }}</kbd>
+                            <span class="guide-arrow">→</span>
+                            <span class="guide-choice">Pilihan {{ $choice }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @else
+            <div class="keyboard-guide-card guide-bot">
+                <div class="guide-card-header">
+                    <span class="guide-card-title">🤖 Lawan {{ $gameConfig['player2Name'] }}</span>
+                    <span class="guide-card-badge">Otomatis (Bot)</span>
+                </div>
+                <p class="guide-bot-note">
+                    Komputer menjawab otomatis. Di 1 laptop kamu bisa klik pilihan atau tekan tombol <strong>Q W E R</strong>.
+                </p>
+            </div>
+        @endif
+    </section>
+
     <!-- QUESTION -->
     <section class="question-card" id="questionCard">
         <div class="question-number" id="questionNumber">SOAL 1 / 8</div>
@@ -118,6 +169,7 @@
         </div>
     </section>
 
+
     <!-- MESSAGE -->
     <div class="message" id="message">
         Siapakah yang akan menang?
@@ -155,69 +207,83 @@
 
     const questionBank = [
         {
-            question: "Apa sinonim dari kata 'Indah'?",
-            answers: ["Buruk", "Elok", "Kotor", "Gelap"],
+            question: "Huruf kapital digunakan pada ....",
+            answers: ["akhir kalimat ", "awal kalimat", "tengah kata", "semua huruf dalam kalimat"],
             correct: 1
         },
         {
-            question: "Apa antonim dari kata 'Rajin'?",
-            answers: ["Tekun", "Giat", "Malas", "Aktif"],
+            question: "Penulisan nama orang yang tepat terdapat pada ....",
+            answers: ["siti aminah", "Siti aminah", "siti Aminah", "Siti Aminah"],
+            correct: 3
+        },
+        {
+            question: "Kalimat yang menggunakan huruf kapital pada nama hari dengan benar adalah ....",
+            answers: ["Kami bermain bola pada hari senin.", "Kami bermain bola pada Hari Senin.", "Kami bermain bola pada hari Senin.", "kami bermain bola pada hari Senin."],
             correct: 2
         },
         {
-            question: "Manakah penulisan kata baku yang benar?",
-            answers: ["Apotik", "Apotek", "Apotick", "Apotèk"],
-            correct: 1
+            question: "Kalimat yang penulisan nama bulannya benar adalah ....",
+            answers: ["Wesley lahir pada bulan januari.", "Wesley lahir pada Bulan Januari.", "Wesley lahir pada bulan Januari.", "wesley lahir pada bulan Januari."],
+            correct: 2
         },
         {
-            question: "Apa sinonim dari kata 'Cerdas'?",
-            answers: ["Pintar", "Bodoh", "Lambat", "Lemah"],
+            question: "Kalimat yang menggunakan huruf kapital pada nama geografi dengan tepat adalah ....",
+            answers: ["Kami berlibur ke pulau Lombok.", "Kami berlibur ke Pulau lombok.", "Kami berlibur ke Pulau Lombok.", "kami berlibur ke Pulau Lombok."],
+            correct: 2
+        },
+        {
+            question: "Rina ingin menulis kalimat tentang suku Sasak. Penulisan yang tepat adalah ....",
+            answers: ["Rina berasal dari suku sasak.", "Rina berasal dari Suku sasak.", "Rina berasal dari suku Sasak.", "d.	rina berasal dari suku Sasak."],
+            correct: 2
+        },
+        {
+            question: `Perhatikan kalimat berikut!
+            “budi pergi ke rumah nenek pada hari minggu.” 
+            Kesalahan penggunaan huruf kapital pada kalimat tersebut terdapat pada ....`,
+                answers: [
+                    "kata pergi dan rumah",
+                    "kata budi dan minggu",
+                    "kata budi dan minggu pada nama hari",
+                    "kata rumah dan nenek"
+                ],
+                correct: 2
+        },
+        {
+            question: `Perhatikan kalimat berikut! 
+                        1)	Dinda pergi ke sekolah pada hari Senin. 
+                        2)	Ayah membeli buah pada bulan april. 
+                        3)	Rudi tinggal di Kota Mataram. 
+                        4)	Siti berasal dari suku Sasak. 
+                        Kalimat yang masih memiliki kesalahan penggunaan huruf kapital adalah ....`,
+            answers: ["Kalimat 1 dan 2", "Kalimat 2 dan 3", "Kalimat 1 dan 4", "Kalimat 3 dan 4"],
             correct: 0
         },
         {
-            question: "Apa antonim dari kata 'Tinggi'?",
-            answers: ["Besar", "Panjang", "Rendah", "Luas"],
-            correct: 2
-        },
-        {
-            question: "Tanda baca apa yang digunakan pada akhir kalimat tanya?",
-            answers: ["Titik (.)", "Koma (,)", "Tanda tanya (?)", "Tanda seru (!)"],
-            correct: 2
-        },
-        {
-            question: "Manakah kata baku yang benar?",
-            answers: ["Ijin", "Idzin", "Izin", "Ijien"],
-            correct: 2
-        },
-        {
-            question: "Apa antonim dari kata 'Hemat'?",
-            answers: ["Irit", "Boros", "Cermat", "Teliti"],
-            correct: 1
-        },
-        {
-            question: "Manakah penulisan kata baku yang tepat?",
-            answers: ["Aktifitas", "Aktivitas", "Aktipitas", "Activitas"],
-            correct: 1
-        },
-        {
-            question: "Apa sinonim dari kata 'Berani'?",
-            answers: ["Takut", "Gentar", "Pemberani", "Ragu"],
-            correct: 2
-        },
-        {
-            question: "Apa antonim dari kata 'Gelap'?",
-            answers: ["Suram", "Terang", "Redup", "Kelam"],
-            correct: 1
-        },
-        {
-            question: "Manakah imbuhan yang tepat untuk melengkapi: 'Ibu ... sayur di dapur'?",
-            answers: ["memasak", "dimasak", "termasak", "pemasak"],
+            question: `Perhatikan paragraf berikut! 
+                        Pada hari minggu, rani pergi berlibur ke pantai senggigi. Ia pergi bersama ayah dan ibu. Mereka berangkat dari kota mataram. 
+                        Perbaikan penggunaan huruf kapital yang tepat pada paragraf tersebut adalah ....`,
+            answers: [
+                "Pada hari Minggu, Rani pergi berlibur ke Pantai Senggigi. Ia pergi bersama ayah dan ibu. Mereka berangkat dari Kota Mataram.",
+                "Pada Hari Minggu, Rani pergi berlibur ke pantai Senggigi. Ia pergi bersama Ayah dan Ibu. Mereka berangkat dari kota Mataram.",
+                "Pada hari minggu, Rani pergi berlibur ke Pantai Senggigi. Ia pergi bersama ayah dan ibu. Mereka berangkat dari Kota Mataram.",
+                "Pada hari Minggu, rani pergi berlibur ke Pantai Senggigi. Ia pergi bersama ayah dan ibu. Mereka berangkat dari Kota mataram."
+            ],
             correct: 0
+        },
+        {
+            question: `Andi menulis kalimat berikut pada buku tugasnya. 
+            “Pada hari senin, saya pergi ke lombok bersama teman saya, siti.” 
+            Guru meminta Andi memilih perbaikan yang paling tepat. Perbaikan yang benar adalah ....`,
+            answers: ["Pada Hari Senin, saya pergi ke Lombok bersama teman saya, Siti.", 
+                    "Pada hari Senin, saya pergi ke Lombok bersama teman saya, Siti.", 
+                    "Pada hari senin, Saya pergi ke Lombok bersama teman saya, Siti.", 
+                    "Pada hari Senin, saya pergi ke lombok bersama teman saya, siti."],
+            correct: 1
         }
     ];
 
-    const TOTAL_QUESTIONS = 8;
-    const QUESTION_TIME = 30;
+    const TOTAL_QUESTIONS = questionBank.length;
+    const QUESTION_TIME = 20;
     const COOLDOWN_MS = 1400;
 
     const p1Keys = ["Q", "W", "E", "R"];
@@ -260,6 +326,7 @@
     const arenaSparkles = document.getElementById("arenaSparkles");
 
     const answerArea = document.getElementById("answerArea");
+    const keyboardGuideArea = document.getElementById("keyboardGuideArea");
     const resultBanner = document.getElementById("resultBanner");
     const resultTrophy = document.getElementById("resultTrophy");
     const resultTitle = document.getElementById("resultTitle");
@@ -339,10 +406,10 @@
         button.appendChild(labelSpan);
 
         if (keyHint) {
-            const kbd = document.createElement("kbd");
-            kbd.className = "key-badge";
-            kbd.textContent = keyHint;
-            button.appendChild(kbd);
+            const keyBadge = document.createElement("span");
+            keyBadge.className = "key-badge";
+            keyBadge.textContent = keyHint;
+            button.appendChild(keyBadge);
         }
 
         if (side === "p1" || gameConfig.mode === "friend") {
@@ -412,6 +479,40 @@
             character.classList.remove("shake");
             void character.offsetWidth;
             character.classList.add("shake");
+
+            // MODE 2 PEMAIN & LAWAN KOMPUTER: jika kedua pihak sudah pernah menjawab salah,
+            // soal langsung dilewati tanpa menunggu sampai ada jawaban benar.
+            if (wrongAttempts.p1.size > 0 && wrongAttempts.p2.size > 0) {
+                questionFinished = true;
+                clearInterval(timerInterval);
+                clearTimeout(botTimeout);
+                clearTimeout(nextQuestionTimeout);
+                clearTimeout(cooldownTimeout.p1);
+                clearTimeout(cooldownTimeout.p2);
+
+                panelP1.classList.remove("panel-cooldown");
+                panelP2.classList.remove("panel-cooldown");
+
+                if (gameConfig.mode === "bot") {
+                    hintP2.textContent = "Sama-sama salah!";
+                }
+
+                questionDescription.textContent =
+                    "Jawaban yang benar: " +
+                    String.fromCharCode(65 + question.correct) +
+                    ". " + question.answers[question.correct];
+                messageElement.textContent = gameConfig.mode === "friend"
+                    ? "Kedua pemain salah menjawab! Lanjut ke soal berikutnya."
+                    : gameConfig.player1Name + " dan " + gameConfig.player2Name + " sama-sama salah! Lanjut ke soal berikutnya.";
+                disableAllAnswers();
+
+                nextQuestionTimeout = setTimeout(function () {
+                    currentQuestion++;
+                    showQuestion();
+                }, 1300);
+
+                return;
+            }
 
             messageElement.textContent =
                 playerName + " salah pilih! " + otherName + " masih berkesempatan menjawab.";
@@ -571,6 +672,7 @@
         timerElement.parentElement.classList.remove("timer-warning");
 
         answerArea.classList.add("is-hidden");
+        keyboardGuideArea.classList.add("is-hidden");
         footerRestartWrap.classList.add("is-hidden");
         resultBanner.classList.remove("is-hidden");
 
@@ -626,6 +728,7 @@
         scoreP2Element.textContent = "0";
 
         answerArea.classList.remove("is-hidden");
+        keyboardGuideArea.classList.remove("is-hidden");
         footerRestartWrap.classList.remove("is-hidden");
         resultBanner.classList.add("is-hidden");
 
