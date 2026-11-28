@@ -22,9 +22,9 @@
         <span class="sparkle sparkle-3">✨</span>
         <span class="sparkle sparkle-4">🌟</span>
 
-        <span class="floating-word fw-1">Sinonim ✨</span>
-        <span class="floating-word fw-2">Antonim ⚡</span>
-        <span class="floating-word fw-3">Kata Baku 📚</span>
+        <span class="floating-word fw-1">Huruf Kapital ✨</span>
+        <span class="floating-word fw-2">Penulisan Kalimat Yang Tepat 📚</span>
+        <span class="floating-word fw-3">Penulisan Nama Orang  ⚡</span>
         <span class="floating-word fw-4">Juara 🏆</span>
     </div>
 
